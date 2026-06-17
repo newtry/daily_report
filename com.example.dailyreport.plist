@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- 唯一标识符（反向域名），launchctl 用它来加载/卸载 -->
+    <key>Label</key>
+    <string>com.example.dailyreport</string>
+
+    <!-- 用 osascript 调 .applescript 文件：launchd 直接调 /bin/bash 会被 com.apple.provenance 拦截，
+         直接调 /usr/bin/python3 又会被 Sequoia 重定向到 Xcode 的 python。
+         osascript 走 AppleEvent 通道拥有完整用户权限，能正确调用 python。
+         把 AppleScript 写在独立 .applescript 文件里，比 plist 内嵌 -e 字符串更可靠（launchd 不会特殊处理）。
+
+         ⚠️ 部署前请把下方两条路径里的 /path/to/dailyReport 改成本机仓库根目录的绝对路径。 -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/osascript</string>
+        <string>/path/to/dailyReport/run_report.applescript</string>
+    </array>
+
+    <!-- 触发时间：每天 21:00 -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>21</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- 工作目录：相对路径都基于此 -->
+    <key>WorkingDirectory</key>
+    <string>/path/to/dailyReport</string>
+
+    <!-- launchd 标准输出/错误输出位置 -->
+    <key>StandardOutPath</key>
+    <string>/path/to/dailyReport/logs/launchd-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/path/to/dailyReport/logs/launchd-stderr.log</string>
+
+    <!-- 进程环境变量：保证 PATH 完整 -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>LANG</key>
+        <string>zh_CN.UTF-8</string>
+    </dict>
+
+    <!-- 不要在 launchd 加载时立即跑一次（我们只想要定时跑） -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <!-- Mac 睡眠时如能唤醒尽量唤醒；要求 系统设置 → 电池 → 唤醒以访问网络 已开启 -->
+    <key>WakeSystem</key>
+    <false/>
+</dict>
+</plist>

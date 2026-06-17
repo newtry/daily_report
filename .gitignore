@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Claude Code 本地配置（含用户路径与权限），不入仓
+.claude/
+
+# 生成的日报输出（reports/）和运行日志（logs/）不入仓
+# 实际运行后由 launchd 在本机填充，避免个人工作数据外泄
+reports/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
